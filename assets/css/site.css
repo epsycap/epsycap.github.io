@@ -574,3 +574,4 @@ body{background:var(--fond)}
 .annonce-texte .coches{list-style:none;padding:0;margin:0 0 16px}.annonce-texte .coches li{position:relative;padding-left:28px;margin:0 0 8px}
 .annonce-texte .coches li::before{content:"";position:absolute;left:2px;top:.45em;width:14px;height:8px;border-left:3px solid var(--vert);border-bottom:3px solid var(--vert);transform:rotate(-45deg)}
 @media (max-width:860px){.annonce-grille{grid-template-columns:1fr;gap:20px}.livre3d .vol{transform:rotateY(-20deg) rotateX(4deg)}}
+.prix-livre{margin:4px 0 16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}.prix-livre b{font-size:1.7rem;color:var(--orange-fonce,#B8480F);white-space:nowrap}.prix-livre span{font-size:.9rem;color:#555}
