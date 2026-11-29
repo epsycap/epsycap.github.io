@@ -560,3 +560,17 @@ body{background:var(--fond)}
 .lecteur-code,.rang-code{min-width:0}
 .rang-code input{flex:1 1 100%;width:100%;min-width:0}
 .rang-code .btn{flex:1 1 auto}
+
+/* ================= Annonce du livre : maquette 3D ================= */
+.annonce-livre{background:linear-gradient(180deg,#F6F1FA,#fff)}
+.annonce-grille{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:56px;align-items:center}
+.livre3d{perspective:1600px;display:flex;justify-content:center;padding:18px 0 34px}
+.livre3d .vol{position:relative;width:min(280px,64vw);aspect-ratio:700/990;transform:rotateY(-26deg) rotateX(5deg);transform-style:preserve-3d;border-radius:2px 5px 5px 2px;box-shadow:26px 30px 38px rgba(8,26,60,.34),2px 2px 0 rgba(255,255,255,.12) inset}
+.livre3d .vol::before{content:"";position:absolute;top:1.2%;bottom:1.2%;right:0;width:26px;background:repeating-linear-gradient(90deg,#fff 0 1.2px,#d9d9d9 1.2px 2.4px);transform:translateX(100%) rotateY(90deg);transform-origin:left center}
+.livre3d .vol::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(255,255,255,.22) 0,rgba(255,255,255,0) 7%,rgba(0,0,0,.06) 9%,rgba(255,255,255,0) 14%);pointer-events:none}
+.couv-svg{display:block;width:100%;height:100%;border-radius:inherit}
+.annonce-texte .surtitre{font-weight:700;color:var(--violet);letter-spacing:.04em;text-transform:uppercase;font-size:.85rem;margin:0 0 8px}
+.annonce-texte h2{margin:0 0 12px}
+.annonce-texte .coches{list-style:none;padding:0;margin:0 0 16px}.annonce-texte .coches li{position:relative;padding-left:28px;margin:0 0 8px}
+.annonce-texte .coches li::before{content:"";position:absolute;left:2px;top:.45em;width:14px;height:8px;border-left:3px solid var(--vert);border-bottom:3px solid var(--vert);transform:rotate(-45deg)}
+@media (max-width:860px){.annonce-grille{grid-template-columns:1fr;gap:20px}.livre3d .vol{transform:rotateY(-20deg) rotateX(4deg)}}
