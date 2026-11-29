@@ -564,11 +564,23 @@ body{background:var(--fond)}
 /* ================= Annonce du livre : maquette 3D ================= */
 .annonce-livre{background:linear-gradient(180deg,#F6F1FA,#fff)}
 .annonce-grille{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:56px;align-items:center}
-.livre3d{perspective:1300px;perspective-origin:50% 40%;display:flex;justify-content:center;padding:60px 0 44px}
-.livre3d .vol{position:relative;width:min(290px,64vw);aspect-ratio:700/990;transform:rotateX(-19deg) rotateY(-17deg);transform-style:preserve-3d;border-radius:50% 50% 0 0/3.4% 3.4% 0 0;box-shadow:24px 40px 42px rgba(8,26,60,.3)}
-.livre3d .vol::before{content:"";position:absolute;top:1.2%;left:.8%;right:.8%;height:64px;border-radius:0 0 50% 50%/0 0 22% 22%;background:linear-gradient(90deg,rgba(0,0,0,.1),rgba(0,0,0,0) 30%),repeating-linear-gradient(180deg,#f4f4f4 0 1.6px,#c9c9c9 1.6px 3.2px);transform:rotateX(-90deg);transform-origin:top center}
-.livre3d .vol::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(0,0,0,.3) 0,rgba(255,255,255,.22) 2%,rgba(255,255,255,0) 7%),linear-gradient(180deg,rgba(255,255,255,.26) 0,rgba(255,255,255,0) 18%);pointer-events:none}
-.couv-svg{display:block;width:100%;height:100%;border-radius:inherit;transform:translateZ(0)}
+.livre3d{--ep:38px;perspective:1500px;perspective-origin:50% 35%;display:flex;justify-content:center;padding:64px 0 76px;position:relative}
+.livre3d::after{content:"";position:absolute;left:50%;bottom:30px;width:min(300px,66vw);height:34px;transform:translateX(-46%);background:radial-gradient(ellipse at center,rgba(8,20,50,.42) 0,rgba(8,20,50,.18) 45%,rgba(8,20,50,0) 72%);filter:blur(6px);animation:ombre3d 6s ease-in-out infinite}
+.livre3d .vol{position:relative;width:min(280px,62vw);aspect-ratio:700/990;transform:rotateX(-11deg) rotateY(-29deg);transform-style:preserve-3d;animation:flotte3d 6s ease-in-out infinite;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.livre3d:hover .vol{animation-play-state:paused;transform:rotateX(-4deg) rotateY(-10deg)}
+.couv-svg{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:2px 5px 5px 2px;transform:translateZ(calc(var(--ep)/2));backface-visibility:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+img.couv-svg{object-fit:cover}
+.livre3d .vol::after{content:"";position:absolute;inset:0;border-radius:2px 5px 5px 2px;transform:translateZ(calc(var(--ep)/2 + .5px));background:linear-gradient(90deg,rgba(0,0,0,.34) 0,rgba(255,255,255,.2) 2.2%,rgba(0,0,0,.1) 4%,rgba(255,255,255,0) 8%),linear-gradient(115deg,rgba(255,255,255,.22) 0,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 68%,rgba(255,255,255,.1) 100%);pointer-events:none}
+.livre3d .l3{position:absolute;display:block}
+.livre3d .dos{top:0;bottom:0;left:0;width:var(--ep);transform:translateX(-50%) rotateY(-90deg);background:linear-gradient(90deg,#060a1f,#141c4a 45%,#0a1030)}
+.livre3d .tr-d{top:4px;bottom:4px;right:0;width:calc(var(--ep) - 6px);transform:translateX(50%) rotateY(90deg);background:linear-gradient(90deg,rgba(0,0,0,.16),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 80%,rgba(0,0,0,.12)),repeating-linear-gradient(90deg,#fbfaf6 0 1.4px,#d2cfc6 1.4px 2.6px)}
+.livre3d .tr-h{left:3px;right:4px;top:0;height:calc(var(--ep) - 6px);transform:translateY(-50%) rotateX(90deg);background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(0,0,0,0) 18%),repeating-linear-gradient(180deg,#fbfaf6 0 1.4px,#d2cfc6 1.4px 2.6px)}
+.livre3d .tr-b{left:3px;right:4px;bottom:0;height:calc(var(--ep) - 6px);transform:translateY(50%) rotateX(-90deg);background:#c9c6bd}
+.livre3d .ar{inset:0;border-radius:5px 2px 2px 5px;transform:translateZ(calc(var(--ep)/-2)) rotateY(180deg);background:#0a1030}
+@keyframes flotte3d{0%,100%{transform:rotateX(-11deg) rotateY(-29deg) translateY(0)}50%{transform:rotateX(-9deg) rotateY(-23deg) translateY(-10px)}}
+@keyframes ombre3d{0%,100%{opacity:1;transform:translateX(-46%) scale(1)}50%{opacity:.78;transform:translateX(-46%) scale(.93)}}
+@media (prefers-reduced-motion:reduce){.livre3d .vol,.livre3d::after{animation:none}}
+.sous-livre{display:block;font-size:.58em;font-weight:500;line-height:1.3;margin-top:6px;color:#444}.annonce-livre+.annonce-livre{background:#fff;padding-top:0}
 .annonce-texte .surtitre{font-weight:700;color:var(--violet);letter-spacing:.04em;text-transform:uppercase;font-size:.85rem;margin:0 0 8px}
 .annonce-texte h2{margin:0 0 12px}
 .annonce-texte .coches{list-style:none;padding:0;margin:0 0 16px}.annonce-texte .coches li{position:relative;padding-left:28px;margin:0 0 8px}
