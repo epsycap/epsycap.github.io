@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ePsycap-Test</title>
+<meta name="claude:search" content="Prototype jouable d'une application mobile de bilan cognitif pour enfants et adolescents, organisée en cinq indices (compréhension verbale, visuospatial, raisonnement fluide, mémoire de travail, vitesse de traitement). On passe cinq courtes tâches, on obtient un profil en barres colorées puis des exercices d'entraînement ciblés. Ressemble à une app de tests psychométriques ou de remédiation cognitive.">
+<meta name="theme-color" content="#173a6b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ePsycap">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for children with an adult beside them: warm, calm, precise
+   IDEA a pocket test booklet: one big card per task, coloured tab per index
+   PICTURE the live task board itself; at the end the five-colour profile
+   COLOUR deep ink-blue field, white card, five index colours, coral accent
+   TYPE Nunito 900 for titles, Nunito for text
+   LAYOUT one app column (max 460px) on the blue field; on wide screens a side note column */
+:root{color-scheme:light dark;--bg:light-dark(#173a6b,#0c1a30);--card:light-dark(#ffffff,#152338);--ink:light-dark(#14213a,#eef2fa);--soft:light-dark(#5b6782,#a7b2c8);--line:light-dark(#dfe4ee,#2a3a55);--tint:light-dark(#f3f6fb,#1b2c46);--acc:#ff6b4a;--icv:#e8553d;--ivs:#2d8bd6;--irf:#e09a00;--imt:#2a9d6f;--ivt:#7b5cd6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:minmax(0,460px);justify-content:center;gap:32px;padding:24px max(16px,4vw) 40px}
+@media(min-width:960px){.wrap{grid-template-columns:minmax(0,460px) minmax(0,300px);align-items:start}}
+.app{background:var(--card);border-radius:28px;overflow:hidden;box-shadow:0 18px 40px rgb(0 0 0/.25);display:flex;flex-direction:column;min-height:min(780px,calc(100svh - 48px))}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.logo{font-weight:900;font-size:20px;letter-spacing:-.02em}
+.logo b{color:var(--acc)}
+.chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--tint);color:var(--soft);white-space:nowrap}
+.tab{height:6px;background:var(--c,var(--acc));transition:background .3s}
+.screen{flex:1;padding:22px 20px 24px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:34px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:900;text-wrap:balance}
+h2{font-size:24px;line-height:1.1;margin:0;font-weight:900;letter-spacing:-.01em}
+p{margin:0}
+.muted{color:var(--soft);font-size:15px}
+.note{font-size:14px;background:var(--tint);border-radius:14px;padding:12px 14px;color:var(--soft)}
+.note strong{color:var(--ink)}
+label{font-weight:700;font-size:15px;display:block;margin-bottom:6px}
+input,select{font:inherit;font-size:16px;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.btn{font:inherit;font-weight:800;font-size:17px;min-height:52px;border-radius:16px;border:0;padding:12px 18px;background:var(--c,var(--acc));color:#fff;cursor:pointer;width:100%}
+.btn.ghost{background:var(--tint);color:var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.blk:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn:active{transform:translateY(1px)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.spacer{flex:1}
+.idxlist{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.idxlist li{display:flex;gap:10px;align-items:center;font-size:15px}
+.dot{width:14px;height:14px;border-radius:5px;flex:none;background:var(--c)}
+.prog{display:flex;gap:6px}
+.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.prog i.on{background:var(--c)}
+.board{background:var(--tint);border-radius:20px;padding:16px;display:grid;place-items:center;min-height:260px;position:relative}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.opt{font:inherit;font-size:19px;font-weight:800;min-height:64px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:8px}
+.opt.good{border-color:#2a9d6f;background:color-mix(in srgb,#2a9d6f 14%,var(--card))}
+.opt.bad{border-color:var(--icv);background:color-mix(in srgb,var(--icv) 14%,var(--card))}
+.opt svg{width:100%;height:72px;display:block}
+.fb{min-height:24px;font-weight:800;text-align:center}
+.timer{font-variant-numeric:tabular-nums;font-weight:900;font-size:20px}
+.hud{display:flex;justify-content:space-between;align-items:center}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+.pair svg{width:100%;aspect-ratio:1;background:var(--card);border-radius:14px}
+.seq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%}
+.seq svg{width:100%;aspect-ratio:1;background:var(--card);border-radius:10px}
+.blocks{width:100%;max-width:340px;aspect-ratio:1;display:block}
+.blk{cursor:pointer;transition:fill .12s}
+.hunt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;width:100%}
+.hunt button{aspect-ratio:1;border:0;border-radius:10px;background:var(--card);padding:6px;cursor:pointer}
+.hunt button svg{width:100%;height:100%;display:block}
+.hunt button.found{opacity:.18}
+.hunt button.err{background:color-mix(in srgb,var(--icv) 25%,var(--card))}
+.prof{display:grid;gap:12px}
+.pr{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
+.pr .t{font-weight:800;line-height:1.15}
+.pr .t small{display:block;font-weight:600;color:var(--soft);font-size:13px}
+.track{height:22px;border-radius:8px;background:var(--tint);position:relative;overflow:hidden}
+.track span{position:absolute;inset:0 auto 0 0;background:var(--c);border-radius:8px;transition:width .8s}
+.track .mean{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.55}
+.val{font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:13px;font-weight:800;border-radius:99px;padding:2px 9px;background:color-mix(in srgb,var(--c) 18%,var(--card));color:var(--ink);margin-top:3px}
+.big{white-space:nowrap;font-size:52px;font-weight:900;line-height:1;letter-spacing:-.03em}
+.rem{border:1.5px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px}
+.rem h3{margin:0;font-size:18px;display:flex;gap:8px;align-items:center}
+.rem ul{margin:0;padding-left:20px;font-size:15px}
+.side{color:#e8eefb;font-size:15px;display:grid;gap:14px}
+.side h2{color:#fff;font-size:20px}
+.side a{color:#ffd2c7}
+@media(max-width:520px){.wrap{padding:0 0 24px;gap:20px}.app{border-radius:0;box-shadow:none;min-height:100svh}.side{padding:0 16px}.bar{padding-top:max(16px,env(safe-area-inset-top))}}
+@media(display-mode:standalone){.side{display:none}}
+@media(prefers-reduced-motion:reduce){.track span,.tab{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="app" id="app">
+    <div class="bar"><div class="logo">ePsycap<b>-Test</b></div><div class="chip" id="chip">Prototype V0</div></div>
+    <div class="tab" id="tab"></div>
+    <div class="screen" id="scr"></div>
+  </main>
+  <aside class="side">
+    <h2>À propos de ce prototype</h2>
+    <p>Cinq tâches courtes, une par indice, créées pour ePsycap. Aucun item, consigne ni norme du WISC n'est repris : le modèle d'indices sert seulement de cadre.</p>
+    <p><strong>Pas de QI.</strong> Sans étalonnage sur un échantillon d'enfants, les résultats sont des pourcentages bruts. Ils ne se comparent ni à l'âge, ni d'une tâche à l'autre de façon fiable.</p>
+    <p>Usage prévu : enfants de 6 à 16 ans au Burkina Faso, pays de l'étalonnage, avec un psychologue ou un adulte à côté. Les mots de la tâche verbale sont provisoires, en attendant la revue culturelle. Les données restent dans ce navigateur.</p>
+  </aside>
+</div>
+<script>
+{
+const IDX={
+  icv:{n:'Compréhension verbale',s:'ICV-e',c:'var(--icv)',task:'Intrus de sens',
+    how:'Quatre mots apparaissent. Touche celui qui ne va pas avec les autres.',
+    train:['Jeux de catégories : trier des mots par famille','Lecture partagée et vocabulaire expliqué par thème','Définir un mot par un exemple puis par une catégorie']},
+  ivs:{n:'Visuospatial',s:'IVS-e',c:'var(--ivs)',task:'Rotation',
+    how:'La forme de droite est la même forme tournée, ou son reflet dans un miroir. Réponds « Même » ou « Miroir ».',
+    train:['Rotation de formes à difficulté croissante','Manipuler de vrais objets : pièces, cubes, pliages','Dessiner un schéma guidé avant un exercice']},
+  irf:{n:'Raisonnement fluide',s:'IRF-e',c:'var(--irf)',task:'Suites',
+    how:'Les figures changent selon une règle. Choisis celle qui vient ensuite.',
+    train:['Suites avec indices progressifs','Dire la règle à voix haute avant de répondre','Problèmes résolus en exemple, puis à compléter']},
+  imt:{n:'Mémoire de travail',s:'IMT-e',c:'var(--imt)',task:'Blocs lumineux',
+    how:'Des blocs s’allument l’un après l’autre. Touche-les ensuite dans le même ordre.',
+    train:['Empans adaptatifs de blocs','Consignes courtes, données une à une','Supports visuels : listes, pictogrammes, étapes affichées']},
+  ivt:{n:'Vitesse de traitement',s:'IVT-e',c:'var(--ivt)',task:'Chasse aux cibles',
+    how:'Touche le plus vite possible tous les triangles pointés vers le haut. Tu as 45 secondes.',
+    train:['Recherche visuelle chronométrée','Temps supplémentaire pour les évaluations','Moins de copie : polycopiés à compléter']}
+};
+const ORDER=['icv','ivs','irf','imt','ivt'];
+const scr=document.getElementById('scr'),tab=document.getElementById('tab'),chip=document.getElementById('chip');
+let S={pseudo:'',age:'',res:{}},run=0;
+const load=()=>{try{const d=JSON.parse(localStorage.getItem('epsycap-v0')||'null');if(d&&d.res)S=d}catch(e){}};
+const save=()=>{try{localStorage.setItem('epsycap-v0',JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const color=k=>{tab.style.setProperty('--c',k?IDX[k].c:'var(--acc)')};
+const say=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+
+/* ---------- Accueil ---------- */
+function home(){run++;color(null);chip.textContent='Prototype V0';
+  const done=ORDER.filter(k=>S.res[k]).length;
+  scr.innerHTML=`<h1>Bilan cognitif en cinq tâches</h1>
+  <p class="muted">Environ 6 minutes. Chaque tâche commence par une consigne et un essai.</p>
+  <ul class="idxlist">${ORDER.map(k=>`<li style="--c:${IDX[k].c}"><span class="dot"></span><span><strong>${IDX[k].s}</strong> ${IDX[k].n} · ${IDX[k].task}</span></li>`).join('')}</ul>
+  <div class="row"><div><label for="ps">Pseudonyme</label><input id="ps" maxlength="20" value="${esc(S.pseudo)}" placeholder="ex. Léo"></div>
+  <div><label for="ag">Âge</label><select id="ag">${Array.from({length:11},(_,i)=>i+6).map(a=>`<option ${String(a)===String(S.age)?'selected':''}>${a}</option>`).join('')}</select></div></div>
+  <div class="note"><strong>Prototype de recherche.</strong> Il ne donne ni QI ni diagnostic. Un adulte reste à côté de l'enfant.</div>
+  <div class="spacer"></div>
+  <button class="btn" id="go">${done&&done<5?'Reprendre le bilan':'Commencer le bilan'}</button>
+  <div class="row"><button class="btn ghost" id="demo">Voir un profil exemple</button><button class="btn ghost" id="prof" ${done===5?'':'disabled style="opacity:.5"'}>Mon dernier profil</button></div>`;
+  scr.querySelector('#go').onclick=()=>{S.pseudo=scr.querySelector('#ps').value.trim();S.age=scr.querySelector('#ag').value;if(done===5)S.res={};save();next()};
+  scr.querySelector('#demo').onclick=()=>profile({icv:{pct:78,raw:'9 / 12'},ivs:{pct:70,raw:'7 / 10'},irf:{pct:80,raw:'8 / 10'},imt:{pct:38,raw:'6 / 16, empan 4'},ivt:{pct:65,raw:'26 cibles nettes'}},true);
+  scr.querySelector('#prof').onclick=()=>done===5&&profile(S.res,false);
+}
+function next(){const k=ORDER.find(k=>!S.res[k]);if(!k)return profile(S.res,false);intro(k,false)}
+function intro(k,train){run++;color(k);const I=IDX[k];chip.textContent=train?'Entraînement':`Tâche ${ORDER.indexOf(k)+1} / 5`;
+  scr.innerHTML=`${train?'':`<div class="prog">${ORDER.map(o=>`<i class="${S.res[o]||o===k?'on':''}" style="--c:${IDX[o].c}"></i>`).join('')}</div>`}
+  <p class="muted" style="--c:${I.c}"><span class="tag" style="--c:${I.c}">${I.s} · ${I.n}</span></p>
+  <h1>${I.task}</h1><p style="font-size:18px">${I.how}</p>
+  <button class="btn ghost" id="hear">Écouter la consigne</button>
+  ${train?'<div class="note">En entraînement, chaque réponse reçoit un retour et la difficulté s’adapte.</div>':''}
+  <div class="spacer"></div><button class="btn" style="--c:${I.c}" id="st">C'est parti</button>
+  <button class="btn ghost" id="bk">Retour</button>`;
+  scr.querySelector('#hear').onclick=()=>say(I.how);
+  scr.querySelector('#bk').onclick=train?()=>profile(S.res,false):home;
+  scr.querySelector('#st').onclick=()=>TASK[k](train).then(r=>{if(!r)return;if(train)return trained(k,r);S.res[k]=r;save();next()});
+}
+
+/* ---------- Moteur d'items à choix ---------- */
+async function choiceTask(k,items,train,render){const my=++run;let ok=0,fails=0,n=0;
+  for(let i=0;i<items.length;i++){if(my!==run)return null;
+    const it=items[i];n++;
+    const ans=await new Promise(res=>{scr.innerHTML=`<div class="hud"><span class="tag" style="--c:${IDX[k].c}">${IDX[k].task}</span><span class="muted">Item ${i+1} / ${items.length}</span></div>${render(it)}<div class="fb" id="fb"></div>`;
+      scr.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>res({v:b.dataset.a,b}))});
+    if(my!==run)return null;
+    const good=ans.v===String(it.answer);if(good){ok++;fails=0}else fails++;
+    if(train){ans.b.classList.add(good?'good':'bad');scr.querySelector('#fb').textContent=good?'Bravo !':'Pas cette fois, regarde bien la règle.';await wait(900)}
+    else await wait(180);
+    if(!train&&fails>=3)break;
+  }
+  return {pct:Math.round(ok/items.length*100),raw:`${ok} / ${items.length}`,n};
+}
+/* ICV : intrus de sens (items originaux) */
+const WORDS=[['chat','chien','lapin','pomme'],['rouge','bleu','vert','table'],['voiture','vélo','bus','maison'],['lundi','mardi','jeudi','janvier'],['marteau','scie','tournevis','carotte'],['carré','triangle','cercle','cube'],['balafon','djembé','tam-tam','kora'],['pintade','poule','canard','chauve-souris'],['mangue','papaye','orange','manioc'],['joyeux','content','ravi','inquiet'],['chèvre','mouton','vache','lion'],['généreux','altruiste','charitable','avare']];
+function icv(train){const items=WORDS.map(w=>({w:shuf(w),answer:w[3]}));
+  return choiceTask('icv',items,train,it=>`<div class="board"><div class="opts">${it.w.map(x=>`<button class="opt" data-a="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`)}
+/* IVS : rotation de polyominos */
+const norm=c=>{const mx=Math.min(...c.map(p=>p[0])),my=Math.min(...c.map(p=>p[1]));return c.map(p=>[p[0]-mx,p[1]-my]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])};
+const key=c=>norm(c).map(p=>p.join(',')).join(';');
+const rot=(c,t)=>{let r=c;for(let i=0;i<t;i++)r=r.map(([x,y])=>[y,-x]);return norm(r)};
+const mir=c=>norm(c.map(([x,y])=>[-x,y]));
+function poly(n){for(;;){const c=[[0,0]];while(c.length<n){const [x,y]=c[rnd(c.length)],d=[[1,0],[-1,0],[0,1],[0,-1]][rnd(4)],p=[x+d[0],y+d[1]];if(!c.some(q=>q[0]===p[0]&&q[1]===p[1]))c.push(p)}
+  const m=key(mir(c));if(![0,1,2,3].some(t=>key(rot(c,t))===m))return norm(c)}}
+function polySvg(c,col){const w=Math.max(...c.map(p=>p[0]))+1,h=Math.max(...c.map(p=>p[1]))+1,s=Math.max(w,h),u=80/s,ox=(100-w*u)/2,oy=(100-h*u)/2;
+  return `<svg viewBox="0 0 100 100">${c.map(([x,y])=>`<rect x="${ox+x*u+1}" y="${oy+y*u+1}" width="${u-2}" height="${u-2}" rx="3" fill="${col}"/>`).join('')}</svg>`}
+function ivs(train){const sizes=[4,4,5,5,5,6,6,6,7,7];const items=sizes.map(n=>{const c=poly(n),same=Math.random()<.5,t=1+rnd(3);return {a:c,b:rot(same?c:mir(c),t),answer:same?'same':'mirror'}});
+  return choiceTask('ivs',items,train,it=>`<div class="board"><div class="pair">${polySvg(it.a,'var(--ivs)')}${polySvg(it.b,'var(--ivs)')}</div></div><div class="opts"><button class="opt" data-a="same">Même</button><button class="opt" data-a="mirror">Miroir</button></div>`)}
+/* IRF : suites de figures (règles générées) */
+function fig(f){const a=f.rot*Math.PI/180,x2=50+26*Math.sin(a),y2=44-26*Math.cos(a),x1=50-14*Math.sin(a),y1=44+14*Math.cos(a);
+  const dots=Array.from({length:f.k},(_,i)=>`<circle cx="${50+(i-(f.k-1)/2)*12}" cy="86" r="4.2" fill="currentColor"/>`).join('');
+  return `<svg viewBox="0 0 100 100" style="color:var(--ink)"><rect x="8" y="8" width="84" height="66" rx="10" fill="${f.fill?'var(--irf)':'none'}" fill-opacity=".4" stroke="var(--irf)" stroke-width="3"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="6" fill="currentColor"/>${dots}</svg>`}
+function irfItem(nr){const attrs=shuf(['k','rot','fill']).slice(0,nr),st={k:attrs.includes('k')?1:1+rnd(3),rot:45*rnd(8),fill:rnd(2)},stepR=[45,90,-45][rnd(3)];
+  const at=i=>({k:attrs.includes('k')?st.k+i:st.k,rot:attrs.includes('rot')?((st.rot+stepR*i)%360+360)%360:st.rot,fill:attrs.includes('fill')?(st.fill+i)%2:st.fill});
+  const ans=at(4),ks=f=>`${f.k}|${f.rot}|${f.fill}`,set=new Map([[ks(ans),ans]]);
+  const muts=[f=>({...f,k:f.k+1}),f=>({...f,k:Math.max(1,f.k-1)}),f=>({...f,rot:(f.rot+45)%360}),f=>({...f,rot:(f.rot+315)%360}),f=>({...f,fill:1-f.fill}),f=>({...f,rot:(f.rot+180)%360})];
+  for(const m of shuf(muts)){const d=m(ans);if(!set.has(ks(d)))set.set(ks(d),d);if(set.size===4)break}
+  const opts=shuf([...set.values()]);return {seq:[0,1,2,3].map(at),opts,answer:opts.indexOf(ans)}}
+function irf(train){const items=[1,1,1,2,2,2,2,3,3,3].map(irfItem);
+  return choiceTask('irf',items,train,it=>`<div class="board"><div class="seq">${it.seq.map(fig).join('')}<svg viewBox="0 0 100 100"><rect x="8" y="8" width="84" height="84" rx="10" fill="none" stroke="var(--soft)" stroke-width="3" stroke-dasharray="7 6"/><text x="50" y="62" text-anchor="middle" font-size="36" font-weight="900" fill="var(--soft)">?</text></svg></div></div><div class="opts">${it.opts.map((f,i)=>`<button class="opt" data-a="${i}" aria-label="Choix ${i+1}">${fig(f)}</button>`).join('')}</div>`)}
+/* IMT : blocs lumineux (empan spatial, ordre direct) */
+const POS=[[48,62],[170,40],[262,88],[92,150],[210,168],[40,250],[150,240],[268,222],[196,288]];
+async function imt(train){const my=++run;let ok=0,span=0,trials=0,len=train?3:2;const maxL=9;
+  scr.innerHTML=`<div class="hud"><span class="tag" style="--c:${IDX.imt.c}">Blocs lumineux</span><span class="muted" id="lv"></span></div><div class="board"><svg class="blocks" viewBox="0 0 330 340">${POS.map((p,i)=>`<rect class="blk" data-i="${i}" tabindex="0" role="button" aria-label="Bloc ${i+1}" x="${p[0]}" y="${p[1]}" width="46" height="46" rx="10" fill="var(--card)" stroke="var(--imt)" stroke-width="3"/>`).join('')}</svg></div><div class="fb" id="fb">Regarde bien…</div>`;
+  const B=[...scr.querySelectorAll('.blk')],fb=scr.querySelector('#fb'),lv=scr.querySelector('#lv');
+  const flash=async(i,ms)=>{B[i].setAttribute('fill','var(--imt)');await wait(ms);B[i].setAttribute('fill','var(--card)')};
+  while(len<=maxL){let passed=0;
+    for(let t=0;t<2;t++){if(my!==run)return null;trials++;lv.textContent=`${len} blocs · essai ${t+1}`;fb.textContent='Regarde bien…';
+      const seq=[];while(seq.length<len){const i=rnd(9);if(seq.at(-1)!==i)seq.push(i)}
+      await wait(600);for(const i of seq){if(my!==run)return null;await flash(i,650);await wait(250)}
+      fb.textContent='À toi !';
+      const got=await new Promise(res=>{const g=[];const h=e=>{const i=+e.target.dataset.i;g.push(i);flash(i,180);if(g.length===len){B.forEach(b=>{b.onclick=null;b.onkeydown=null});res(g)}};
+        B.forEach(b=>{b.onclick=h;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h(e)}}})});
+      const good=got.every((v,i)=>v===seq[i]);if(good){ok++;passed++;span=Math.max(span,len)}
+      fb.textContent=train?(good?'Bravo !':'Presque, on recommence.'):'';await wait(train?900:400)}
+    if(!passed)break;len++}
+  const total=train?trials:16;return {pct:Math.round(ok/total*100),raw:`${ok} / ${total}, empan ${span||'< 2'}`,span}}
+/* IVT : chasse aux cibles */
+const SH={t:'M50 18L84 80H16Z',d:'M50 82L84 20H16Z',l:'M18 50L80 16V84Z',r:'M82 50L20 16V84Z',s:'M22 22H78V78H22Z',c:'M50 18A32 32 0 1 1 49.9 18Z'};
+async function ivt(train){const my=++run;const T=train?30:45;let hits=0,err=0,left=T;
+  scr.innerHTML=`<div class="hud"><span class="tag" style="--c:${IDX.ivt.c}">Chasse aux cibles</span><span class="timer" id="tm">${T} s</span></div><p class="muted">Cible : <svg viewBox="0 0 100 100" width="22" height="22" style="vertical-align:-5px"><path d="${SH.t}" fill="var(--ivt)"/></svg> triangle vers le haut</p><div class="board" style="padding:10px"><div class="hunt" id="hg"></div></div><div class="fb" id="fb">0 trouvée</div>`;
+  const hg=scr.querySelector('#hg'),tm=scr.querySelector('#tm'),fb=scr.querySelector('#fb');let need=0;
+  const grid=()=>{const ks=Array.from({length:36},()=>Math.random()<.28?'t':['d','l','r','s','c','d','l'][rnd(7)]);need=ks.filter(x=>x==='t').length;if(!need){ks[rnd(36)]='t';need=1}
+    hg.innerHTML=ks.map(x=>`<button data-k="${x}" aria-label="${x==='t'?'cible':'autre forme'}"><svg viewBox="0 0 100 100"><path d="${SH[x]}" fill="${x==='t'||x==='d'?'var(--ivt)':'var(--soft)'}"/></svg></button>`).join('')};
+  grid();
+  hg.onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('found')||left<=0)return;
+    if(b.dataset.k==='t'){b.classList.add('found');hits++;need--;if(!need)grid()}else{err++;b.classList.add('err');setTimeout(()=>b.classList.remove('err'),300)}
+    fb.textContent=`${hits} trouvée${hits>1?'s':''}${err?` · ${err} erreur${err>1?'s':''}`:''}`};
+  while(left>0){await wait(1000);if(my!==run)return null;left--;tm.textContent=`${left} s`}
+  hg.onclick=null;const net=Math.max(0,hits-err);
+  return {pct:Math.min(100,Math.round(net/40*100*(45/T))),raw:`${net} cibles nettes en ${T} s`,net}}
+const TASK={icv,ivs,irf,imt,ivt};
+
+/* ---------- Profil ---------- */
+function profile(R,demo){run++;color(null);chip.textContent=demo?'Profil exemple':'Profil';
+  const v=ORDER.map(k=>R[k]?R[k].pct:0),m=Math.round(v.reduce((a,b)=>a+b,0)/5);
+  const st=k=>R[k].pct<=m-15?'weak':R[k].pct>=m+15?'strong':'';
+  const weak=ORDER.filter(k=>st(k)==='weak').sort((a,b)=>R[a].pct-R[b].pct);
+  scr.innerHTML=`<div class="hud"><h2>${demo?'Profil exemple':esc(S.pseudo||'Profil')}${!demo&&S.age?` · ${esc(S.age)} ans`:''}</h2></div>
+  <div style="display:flex;gap:14px;align-items:end"><div class="big">${m} %</div><p class="muted">Réussite brute moyenne<br>ICG-e expérimental, sans norme</p></div>
+  <div class="prof">${ORDER.map(k=>`<div class="pr" style="--c:${IDX[k].c}"><div class="t">${IDX[k].s}<small>${IDX[k].n}</small></div><div><div class="track"><span style="width:${R[k].pct}%"></span><i class="mean" style="left:${m}%"></i></div>${st(k)?`<span class="tag">${st(k)==='weak'?'À renforcer':'Point fort'}</span>`:''}</div><div class="val">${R[k].pct}</div></div>`).join('')}</div>
+  <p class="muted">Le trait vertical marque la moyenne personnelle. Un indice est signalé s'il s'en écarte de 15 points ou plus.</p>
+  <div class="note"><strong>À lire avec prudence.</strong> Sans étalonnage, ces pourcentages ne disent pas si l'enfant est en avance ou en retard pour son âge, et des tâches différentes ne se comparent pas exactement. Seul un psychologue peut interpréter un bilan.</div>
+  <h2>Remédiation proposée</h2>
+  ${(weak.length?weak:[ORDER.slice().sort((a,b)=>R[a].pct-R[b].pct)[0]]).map(k=>`<div class="rem" style="--c:${IDX[k].c}"><h3><span class="dot"></span>${IDX[k].n}</h3><ul>${IDX[k].train.map(t=>`<li>${t}</li>`).join('')}</ul>${demo?'':`<button class="btn" style="--c:${IDX[k].c}" data-tr="${k}">S'entraîner : ${IDX[k].task}</button>`}</div>`).join('')}
+  ${weak.length?'':'<p class="muted">Aucun écart marqué : l’entraînement porte sur l’indice le plus bas.</p>'}
+  <p class="muted">L'entraînement améliore surtout la tâche travaillée ; il ne fait pas monter le QI. Un nouveau bilan est prévu après 6 semaines.</p>
+  <div class="row"><button class="btn ghost" id="hm">Accueil</button><button class="btn ghost" id="cp">Copier le résumé</button></div>`;
+  scr.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>intro(b.dataset.tr,true));
+  scr.querySelector('#hm').onclick=home;
+  scr.querySelector('#cp').onclick=async e=>{const t=`ePsycap-Test V0 (prototype, sans norme)\n${ORDER.map(k=>`${IDX[k].s} ${IDX[k].n} : ${R[k].pct} % (${R[k].raw})`).join('\n')}\nMoyenne brute : ${m} %`;try{await navigator.clipboard.writeText(t);e.target.textContent='Copié'}catch(x){e.target.textContent='Copie impossible'}};
+  scr.scrollTop=0;window.scrollTo(0,0);
+}
+function trained(k,r){run++;color(k);chip.textContent='Entraînement';
+  scr.innerHTML=`<h1>Séance terminée</h1><p style="font-size:18px">${IDX[k].task} : <strong>${r.raw}</strong>.</p><p class="muted">Bilan initial : ${S.res[k]?S.res[k].raw:'non passé'}. Objectif : environ 4 séances de 15 minutes par semaine.</p><div class="spacer"></div><button class="btn" style="--c:${IDX[k].c}" id="ag">Encore une séance</button><button class="btn ghost" id="pf">Retour au profil</button>`;
+  scr.querySelector('#ag').onclick=()=>intro(k,true);scr.querySelector('#pf').onclick=()=>profile(S.res,false)}
+
+load();home();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
